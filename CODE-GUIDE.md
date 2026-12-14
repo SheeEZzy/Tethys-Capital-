@@ -122,7 +122,19 @@ and hands every `/api/...` address to the two route files. It also turns any cra
 **What happens if you change it:** if you remove a `app.use(...)` line, that group of addresses stops answering.
 If you change `PORT`, the site moves to another port.
 
-### 3.2 `server/routes/auth.js` — accounts
+### 3.2 `server/seed.js` — the demo accounts
+
+**What it is:** the file that makes two accounts with known passwords.
+
+**What it does:** when the server starts, it looks for `alice` and `bob`. If one is missing, it saves
+that account with password `password123`, PIN `1234`, and its two cards. An account that already exists
+is left alone, so a changed password or a new balance stays.
+
+**What happens if you change it:** change a username or a password in `DEMO_ACCOUNTS` and the README
+must change too. Delete the file and its `require` line in `server/index.js` and the demo accounts stop.
+This file matters on a free host, because the host wipes `data/` when the site sleeps.
+
+### 3.3 `server/routes/auth.js` — accounts
 
 **What it is:** the addresses about the account itself.
 
@@ -139,7 +151,7 @@ If you change `PORT`, the site moves to another port.
 **What happens if you change it:** the rules for a new account live here. If you loosen a check, the browser
 check is the only one left, and a careful user can skip it. Keep the server checks.
 
-### 3.3 `server/routes/wallet.js` — money
+### 3.4 `server/routes/wallet.js` — money
 
 **What it is:** the addresses about the cards, the history and moving money.
 
@@ -155,7 +167,7 @@ check is the only one left, and a careful user can skip it. Keep the server chec
 If you remove the `store.transaction(...)` wrapper, a crash halfway can leave one balance changed and the
 history empty.
 
-### 3.4 `server/session.js` — who is asking
+### 3.5 `server/session.js` — who is asking
 
 **What it is:** the log-in memory.
 
@@ -165,7 +177,7 @@ deletes the row on log-out. A session lasts 7 days.
 **What happens if you change it:** a shorter `MAX_AGE` logs people out sooner. If you remove `HttpOnly`,
 the browser script can read the cookie, which is less safe.
 
-### 3.5 `server/middleware/requireAuth.js` — the guard
+### 3.6 `server/middleware/requireAuth.js` — the guard
 
 **What it is:** a tiny check in front of every money address.
 
@@ -173,7 +185,7 @@ the browser script can read the cookie, which is less safe.
 
 **What happens if you change it:** if you remove it from an address, that address answers anyone, logged in or not.
 
-### 3.6 `server/money.js` — the rules of money
+### 3.7 `server/money.js` — the rules of money
 
 **What it is:** the numbers and the lists that decide what a transaction costs.
 
@@ -184,7 +196,7 @@ options for each service, which services take money out, which ones need a PIN, 
 file on every request. The page has a copy of the same numbers in `js/script.js` for the review screen, so
 change both if you want the review to match.
 
-### 3.7 `server/wallets.js` — the two cards
+### 3.8 `server/wallets.js` — the two cards
 
 **What it is:** the description of the two demo cards.
 
@@ -194,7 +206,7 @@ new account, and gives any account that has no cards a pair with ₱0.00.
 **What happens if you change it:** the card names and pictures change everywhere. A new account gets the new
 cards; old accounts keep the cards they already have.
 
-### 3.8 `server/store/` — the data layer
+### 3.9 `server/store/` — the data layer
 
 **What it is:** five small files that read and write the two JSON files.
 

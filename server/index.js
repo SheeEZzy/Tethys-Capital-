@@ -7,6 +7,7 @@ const express = require('express');
 const { attachUser } = require('./session');
 const { router: authRoutes } = require('./routes/auth');
 const walletRoutes = require('./routes/wallet');
+const { seedDemoAccounts } = require('./seed');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -37,6 +38,12 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: 'The server hit a problem. Please try again.' });
 });
 
-app.listen(PORT, HOST, () => {
-    console.log(`Tethys Capital is running at http://localhost:${PORT}`);
-});
+/* Two demo accounts with known passwords are made before the site opens.
+   A free host wipes data/ when it sleeps, so this puts them back each time. */
+seedDemoAccounts()
+    .catch(err => console.error('Could not make the demo accounts:', err.message))
+    .finally(() => {
+        app.listen(PORT, HOST, () => {
+            console.log(`Tethys Capital is running at http://localhost:${PORT}`);
+        });
+    });

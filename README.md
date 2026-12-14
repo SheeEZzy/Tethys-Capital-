@@ -72,16 +72,28 @@ Open http://localhost:3000
 
 ## Test accounts and test flows
 
-The repository includes the two data files, so four demo accounts come with the code:
-`shadow`, `shdwing`, `testrun1` and `admin`. Their passwords are hashed, so nobody can read them.
+The server makes two demo accounts by itself every time it starts. The file `server/seed.js` does this.
+You do not have to register them.
+
+| Username | Password | PIN |
+| --- | --- | --- |
+| `alice` | `password123` | `1234` |
+| `bob` | `password123` | `1234` |
+
+An account that already exists is not touched, so a changed password or a new balance stays.
+This helps on a free host: the host wipes `data/` when the site sleeps, and the two accounts come back
+on the next start.
+
+The repository also ships four older accounts: `shadow`, `shdwing`, `testrun1` and `admin`.
+Their passwords are hashed, so nobody can read them. Use `alice` and `bob` for the demo.
 
 For a clean test, do this first:
 
 1. Stop the server.
 2. Delete `data/tethys_accounts.json` and `data/tethys_transactions.json`.
-3. Run `npm start`.
-4. Register `alice` with password `password123` and PIN `1234`.
-5. Open a private window and register `bob` with password `password123` and PIN `1234`.
+3. Run `npm start`. The log says `Demo accounts ready: alice, bob.`
+4. Log in as `alice`.
+5. Open a private window and log in as `bob`.
 
 Then run these flows:
 
@@ -176,8 +188,9 @@ Then:
 - Open the link once before the demo. A free service sleeps after 15 minutes with no visitors.
   The next visitor waits about one minute while it wakes.
 - The free plan has no permanent disk. The two data files go back to the saved copy when the service
-  sleeps or deploys again. Accounts made during the demo can disappear after 15 quiet minutes.
-  Make the demo accounts at the start of the demo.
+  sleeps or deploys again. Accounts you register by hand can disappear after 15 quiet minutes.
+  The demo accounts `alice` and `bob` do not disappear: the server makes them again on every start.
+  Log in with `alice` / `password123` (PIN `1234`) and `bob` / `password123` (PIN `1234`).
 - To change the code later, push to GitHub. Render deploys the new commit by itself.
 - The host sets `PORT`, so the server listens on `0.0.0.0` and the site opens to the internet.
   Build command: `npm install`. Start command: `npm start`.
