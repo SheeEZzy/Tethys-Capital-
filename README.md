@@ -156,15 +156,31 @@ accounts come with the code. They hold hashed passwords only, never plain ones.
 
 A new person who clones the repository only runs `npm install` and `npm start`.
 
+## Put it on the internet (free)
+
 **GitHub Pages cannot run Node.js.** Pages only sends files to the browser, so it shows the log-in
-screen and then says "Cannot reach the server". To give the teacher a working link, put the same
-repository on a free Node host (Render, Railway or Fly.io):
+screen and then says "Cannot reach the server".
 
-- Build command: `npm install`
-- Start command: `npm start`
-- The host sets `PORT`; the server then listens on `0.0.0.0` and the site opens to the internet.
+Use Render instead. It runs Node.js, it has a free plan, and it does not ask for a card.
+The file `render.yaml` in this repository tells Render what to do.
 
-The free plan has a temporary disk, so the accounts reset when the host restarts. That is fine for a demo.
+1. Go to https://render.com and sign up with your GitHub account.
+2. Click **New** at the top right, then **Blueprint**.
+3. Pick the `Tethys-Capital-` repository and click **Connect**.
+4. Render reads `render.yaml`. Click **Apply**.
+5. Wait about three minutes. The word **Live** appears.
+6. Copy the address at the top, like `https://tethys-capital.onrender.com`. That is the link for your teacher.
+
+Then:
+
+- Open the link once before the demo. A free service sleeps after 15 minutes with no visitors.
+  The next visitor waits about one minute while it wakes.
+- The free plan has no permanent disk. The two data files go back to the saved copy when the service
+  sleeps or deploys again. Accounts made during the demo can disappear after 15 quiet minutes.
+  Make the demo accounts at the start of the demo.
+- To change the code later, push to GitHub. Render deploys the new commit by itself.
+- The host sets `PORT`, so the server listens on `0.0.0.0` and the site opens to the internet.
+  Build command: `npm install`. Start command: `npm start`.
 
 ## Problems
 

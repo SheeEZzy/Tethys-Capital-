@@ -1,0 +1,15 @@
+# Render blueprint for Tethys Capital.
+# Render reads this file and makes the free web service by itself.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: tethys-capital
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      # Node 22 or newer is needed. Render sets PORT, so the server listens on 0.0.0.0.
+      - key: NODE_VERSION
+        value: "22"
