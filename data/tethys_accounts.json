@@ -1,0 +1,132 @@
+{
+  "counters": {
+    "transactions": 6,
+    "users": 2,
+    "wallets": 4
+  },
+  "users": [
+    {
+      "id": 1,
+      "username": "shadow",
+      "fullName": "Nox Nox",
+      "passwordHash": "$2b$10$mxmJ7OkiM8lLxelCYtk/5u0FCY.Z/5OwUCQXPKe3zah3B841fK5WO",
+      "pinHash": "$2b$10$EBtbEsklVAHBaGtTyJ/jQeR2ZGJQ/NwTSwNOcekBJpJ4nVptCpF/W",
+      "createdAt": "2026-12-10T07:16:02.777Z"
+    },
+    {
+      "id": 2,
+      "username": "shdwing",
+      "fullName": "Nux Nux",
+      "passwordHash": "$2b$10$1IDzfmjoeV75uX165/DvNOgIzFgI9OaGpn.pUickhCObjgmP6p0X2",
+      "pinHash": "$2b$10$7R.1imjj4.XKAe07c56qROEQQu.U7jSwaxIK6n0n/hTjxFMe1Y1Gq",
+      "createdAt": "2026-12-10T07:26:24.724Z"
+    },
+    {
+      "id": 3,
+      "username": "testrun1",
+      "fullName": "Test User",
+      "passwordHash": "$2b$10$g0wpxdZMziE8Hb1FhlPFTezVSuwkYHpah/rAQHf5hKymgEjNDYUV6",
+      "pinHash": "$2b$10$aHBz5QnzEQTHGIuXxzpujeeAFq9Y06NHxUbsP4Z.bwIpWEB7W36/i",
+      "createdAt": "2026-12-10T08:01:47.901Z"
+    },
+    {
+      "id": 4,
+      "username": "admin",
+      "fullName": "Admin Account",
+      "passwordHash": "$2b$10$hPomeNGDvhY0/WvR0GBLxerlbaIFXuQF2v8guOAdPXga0saVcq9si",
+      "pinHash": "$2b$10$LZKB/RheSHE8iOhPvfUgNuNfLPS4cles59qrLmuYbnPq99BnV8qPO",
+      "createdAt": "2026-12-14T09:05:50.599Z"
+    }
+  ],
+  "wallets": [
+    {
+      "id": 1,
+      "userId": 1,
+      "slot": 1,
+      "label": "Arasaka Red",
+      "last4": "8761",
+      "balance": 1300000,
+      "createdAt": "2026-12-10T07:16:02.778Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "slot": 2,
+      "label": "Arasaka Gold",
+      "last4": "8672",
+      "balance": 0,
+      "createdAt": "2026-12-10T07:16:02.778Z"
+    },
+    {
+      "id": 3,
+      "userId": 2,
+      "slot": 1,
+      "label": "Arasaka Red",
+      "last4": "8761",
+      "balance": 10000000,
+      "createdAt": "2026-12-10T07:26:24.724Z"
+    },
+    {
+      "id": 4,
+      "userId": 2,
+      "slot": 2,
+      "label": "Arasaka Gold",
+      "last4": "8672",
+      "balance": 0,
+      "createdAt": "2026-12-10T07:26:24.724Z"
+    },
+    {
+      "id": 5,
+      "userId": 3,
+      "slot": 1,
+      "label": "Arasaka Red",
+      "last4": "8761",
+      "balance": 0,
+      "createdAt": "2026-12-10T08:01:47.901Z"
+    },
+    {
+      "id": 6,
+      "userId": 3,
+      "slot": 2,
+      "label": "Arasaka Gold",
+      "last4": "8672",
+      "balance": 0,
+      "createdAt": "2026-12-10T08:01:47.901Z"
+    },
+    {
+      "id": 7,
+      "userId": 4,
+      "slot": 1,
+      "label": "Arasaka Red",
+      "last4": "8761",
+      "balance": 0,
+      "createdAt": "2026-12-14T09:05:50.601Z"
+    },
+    {
+      "id": 8,
+      "userId": 4,
+      "slot": 2,
+      "label": "Arasaka Gold",
+      "last4": "8672",
+      "balance": 100000,
+      "createdAt": "2026-12-14T09:05:50.601Z"
+    }
+  ],
+  "sessions": [
+    {
+      "token": "7ba46650a98192066cddc5901acc7e4ba43e5ddcd38323de8a7944c9e5510a23",
+      "userId": 2,
+      "createdAt": 1796887584726
+    },
+    {
+      "token": "1af0df1f93798528761ff49bb5e8ddefddd56fdc0288188642c1eb5331378b0f",
+      "userId": 1,
+      "createdAt": 1796889707903
+    },
+    {
+      "token": "880363db0d8d1d714dd8038cef468f7cfdf638d542f83d771c5f7978d5234ea2",
+      "userId": 4,
+      "createdAt": 1797243154844
+    }
+  ]
+}

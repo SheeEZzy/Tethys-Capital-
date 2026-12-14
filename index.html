@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+
+<!--HTML Program for the BSIT-1A E-wallet web application project "Tethys Capital"
+By: Linux Rouchiel B. Laviña, Joseph Marie Emmanuel de la Cerna, Chino Andreas Bono, John Steve Bulanon
+GROUP NAME: Arasaka Corp.-->
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"></noscript>
+    <title>Tethys Capital - E-wallet</title>
+</head>
+<body>
+
+    <!--|:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|-->
+    <!--|  LOG IN AND REGISTRATION                                          |-->
+    <!--|  Shown while nobody is logged in. The server checks every form.   |-->
+    <!--|:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|-->
+    <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+        <div class="auth-card">
+            <div class="auth-logo" aria-hidden="true"><img src="logo-tc.png" alt=""></div>
+            <h1 id="authTitle">Tethys Capital</h1>
+            <p class="auth-sub">Your wallet, your way.</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="Account">
+                <button type="button" class="auth-tab active" id="authTabLogin" role="tab"
+                        aria-selected="true" aria-controls="loginForm">Log in</button>
+                <button type="button" class="auth-tab" id="authTabRegister" role="tab"
+                        aria-selected="false" aria-controls="registerForm">Register</button>
+            </div>
+
+            <!----| LOGIN FORM |---->
+            <form class="auth-form" id="loginForm" novalidate>
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" autocomplete="username"
+                       autocapitalize="none" maxlength="20" required>
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" autocomplete="current-password" required>
+                <p class="field-error" id="loginError" role="alert"></p>
+                <button type="submit" class="primary-btn">Log in</button>
+            </form>
+
+            <!----| REGISTRATION FORM |---->
+            <form class="auth-form" id="registerForm" hidden novalidate>
+                <label for="regFullName">Full name</label>
+                <input type="text" id="regFullName" autocomplete="name" maxlength="60" required>
+                <label for="regEmail">Email (optional, makes your account Verified)</label>
+                <input type="email" id="regEmail" autocomplete="email" maxlength="60">
+                <label for="regUsername">Username</label>
+                <input type="text" id="regUsername" autocomplete="username"
+                       autocapitalize="none" maxlength="20" required>
+                <label for="regPassword">Password (8 or more characters)</label>
+                <input type="password" id="regPassword" autocomplete="new-password" required>
+                <label for="regPassword2">Confirm password</label>
+                <input type="password" id="regPassword2" autocomplete="new-password" required>
+                <label for="regPin">Transaction PIN (4-6 digits)</label>
+                <input type="password" id="regPin" inputmode="numeric" maxlength="6" autocomplete="off" required>
+                <label for="regPin2">Confirm PIN</label>
+                <input type="password" id="regPin2" inputmode="numeric" maxlength="6" autocomplete="off" required>
+                <p class="field-error" id="registerError" role="alert"></p>
+                <button type="submit" class="primary-btn">Create account</button>
+            </form>
+
+            <p class="auth-note" id="authNote">Your password and PIN are encrypted before they are saved.</p>
+        </div>
+    </section>
+
+
+    <!--|:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|-->
+    <!--|  MAIN APPLICATION                                                 |-->
+    <!--|:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|-->
+    <div class="app-grid" hidden>
+
+        <!--|=-=-=-=-=-=-=- LEFT SIDEBAR SECTION =-=-=-=-=-=-=-=-=-|-->
+        <nav class="sidebar" aria-label="Main">
+
+            <!--|  Fixed top area: the expand button (never animates)  |-->
+            <div class="sidebar-top">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle"
+                        aria-label="Expand sidebar" aria-expanded="false">
+                    <i class="bi bi-chevron-double-right" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!--|  Middle area: the four pages (circle icons, sliding highlight)  |-->
+            <div class="sidebar-nav">
+                <!-- This empty circle is the highlight that slides between pages -->
+                <span class="nav-indicator" aria-hidden="true"></span>
+                <ul>
+                    <li><a href="#dashboard"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>Dashboard</span></a></li>
+                    <li><a href="#inbox"><i class="bi bi-inbox-fill" aria-hidden="true"></i><span>Inbox</span></a></li>
+                    <li><a href="#history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Transactions</span></a></li>
+                    <li><a href="#profile"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Profile</span></a></li>
+                </ul>
+            </div>
+
+            <!--|  Fixed bottom area: Settings (smaller icon, no text)  |-->
+            <div class="sidebar-bottom">
+                <a href="#settings" aria-label="Settings">
+                    <i class="bi bi-gear-fill" aria-hidden="true"></i>
+                    <span class="rail-label">Settings</span>
+                </a>
+            </div>
+
+        </nav>
+
+        <!--|=-=-=-=-=-=-=-=- MAIN CONTENT SECTION =-=-=-=-=-=-=-=-=-|-->
+        <main class="main-content">
+            <!--|  Phones only: the sidebar (and its gear) is hidden there  |-->
+            <a href="#settings" class="mobile-settings" aria-label="Settings">
+                <i class="bi bi-gear-fill" aria-hidden="true"></i>
+            </a>
+
+            <!--|=== DASHBOARD PAGE ===|-->
+            <div class="page active" id="dashboard">
+                <div class="dashboard-top">
+                    <div class="app-logo" aria-hidden="true"><img src="logo-tc.png" alt=""></div>
+                    <h2 id="greeting">Good morning, Guest</h2>
+                </div>
+
+                <!--|  Left: the money and the services. Right: the two cards.  |-->
+                <div class="dash-split">
+                    <div class="dash-left">
+
+                        <!-- Balance box: balance on the left, Cash In / Cash Out on the right -->
+                        <div class="available-balance">
+                            <div class="balance-info">
+                                <h3>Available Balance</h3>
+                                <p id="balanceDisplay">₱0.00</p>
+                                <!-- Which card this balance belongs to (script.js fills it) -->
+                                <p class="balance-wallet" id="balanceWallet">No card yet</p>
+                            </div>
+                            <div class="balance-actions">
+                                <button type="button" class="cash-btn cash-in" onclick="showPage('cashin')">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Cash In
+                                </button>
+                                <button type="button" class="cash-btn cash-out" onclick="showPage('cashout')">
+                                    <i class="bi bi-dash-lg" aria-hidden="true"></i> Cash Out
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Services box -->
+                        <section class="services" aria-labelledby="services-title">
+                            <h3 id="services-title">Services</h3>
+                            <div class="services-grid">
+                                <button type="button" class="service-btn" onclick="showPage('send')">
+                                    <i class="bi bi-send-fill" aria-hidden="true"></i><span>Send</span>
+                                </button>
+                                <button type="button" class="service-btn" onclick="showPage('receive')">
+                                    <i class="bi bi-arrow-down-left-circle-fill" aria-hidden="true"></i><span>Receive</span>
+                                </button>
+                                <button type="button" class="service-btn" onclick="showPage('load')">
+                                    <i class="bi bi-phone-fill" aria-hidden="true"></i><span>Load</span>
+                                </button>
+                                <button type="button" class="service-btn" onclick="showPage('transfer')">
+                                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Transfer</span>
+                                </button>
+                                <button type="button" class="service-btn" onclick="showPage('bills')">
+                                    <i class="bi bi-receipt" aria-hidden="true"></i><span>Bills</span>
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!--|=== MY WALLETS: one card at a time, the arrows change it ===|-->
+                    <aside class="wallets" aria-labelledby="wallets-title">
+                        <h3 id="wallets-title">My Wallets</h3>
+                        <div class="wallet-stage">
+                            <button type="button" class="wallet-arrow" id="walletPrev"
+                                    aria-label="Show the previous card">
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            </button>
+                            <div class="wallet-cards" id="walletCards"></div>
+                            <button type="button" class="wallet-arrow" id="walletNext"
+                                    aria-label="Show the next card">
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <p class="wallet-note" id="walletNote" role="status">Card 1 of 2</p>
+                    </aside>
+                </div>
+
+                <!--- Recent transactions -->
+                <div class="recent-transactions">
+                    <div class="recent-head">
+                        <h3>Recent Transactions</h3>
+                        <a class="tx-viewall" href="#history">View all</a>
+                    </div>
+                    <ul id="recentList">
+                        <li>No recent transactions.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!--|=== INBOX PAGE ===|-->
+            <div class="page" id="inbox">
+
+                <!-- Title + the Chats / Notifications tabs -->
+                <div class="inbox-head">
+                    <h2>Inbox</h2>
+
+                    <div class="inbox-tabs" role="tablist" aria-label="Inbox sections">
+                        <button type="button" class="inbox-tab active" id="tabChats" data-tab="chats"
+                                role="tab" aria-selected="true" aria-controls="chatsPanel"
+                                onclick="showInboxTab('chats')">
+                            <i class="bi bi-chat-dots-fill" aria-hidden="true"></i> Chats
+                        </button>
+                        <button type="button" class="inbox-tab" id="tabNotifs" data-tab="notifs"
+                                role="tab" aria-selected="false" aria-controls="notifsPanel"
+                                onclick="showInboxTab('notifs')">
+                            <i class="bi bi-bell-fill" aria-hidden="true"></i> Notifications
+                            <span class="inbox-count" id="notifCount"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!--|=== CHATS: conversation list on the left, the talk on the right ===|-->
+                <div class="inbox-body active" id="chatsPanel" data-tab="chats"
+                     role="tabpanel" aria-labelledby="tabChats">
+
+                    <!-- The chat profiles/accounts -->
+                    <div class="chat-list" id="chatList" aria-label="Conversations"></div>
+
+                    <div class="chat-room">
+                        <div class="chat-room-top">
+                            <h3 id="chatName">Tethys Capital Support</h3>
+                            <p id="chatStatus">Online</p>
+                        </div>
+
+                        <!-- The open chat's messages (built by script.js) -->
+                        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+                        <form class="chat-form" id="chatForm">
+                            <input type="text" id="chatInput" placeholder="Type a message..."
+                                   autocomplete="off" aria-label="Message">
+                            <button type="submit" class="chat-send" aria-label="Send message">
+                                <i class="bi bi-send-fill" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!--|=== NOTIFICATIONS: one row per notice ===|-->
+                <div class="inbox-body" id="notifsPanel" data-tab="notifs"
+                     role="tabpanel" aria-labelledby="tabNotifs">
+                    <ul class="notif-list" id="notifList"></ul>
+                    <p class="notif-empty" id="notifEmpty" hidden>You have no notifications.</p>
+                    <button type="button" class="notif-clear" id="notifClear" onclick="markAllRead()">
+                        Mark all as read
+                    </button>
+                </div>
+            </div>
+
+            <!--|=== TRANSACTIONS HISTORY PAGE ===|-->
+            <div class="page panel" id="history">
+                <div class="tx-head">
+                    <div>
+                        <h2>Transactions</h2>
+                        <p>View your past transactions below:</p>
+                    </div>
+                    <!-- Filled by script.js with today's date -->
+                    <p class="tx-asof">As of <span id="txAsOf"></span></p>
+                </div>
+
+                <div class="tx-filters">
+                    <div class="tx-chips" id="txTypeChips" role="group" aria-label="Filter by type"></div>
+                    <div class="tx-filter-row">
+                        <input type="search" id="txSearch" placeholder="Search name, reference or amount"
+                            maxlength="40" autocomplete="off" aria-label="Search transactions">
+                        <select id="txStatus" aria-label="Filter by status">
+                            <option value="all">All statuses</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                        <button type="button" class="secondary-btn" id="txClear"
+                                onclick="clearTxFilters()" hidden>Clear filters</button>
+                    </div>
+                    <p class="tx-count" id="txCount" role="status"></p>
+                </div>
+
+                <!-- Grouped rows (Today, 3 days ago, older). script.js draws them -->
+                <ul id="transactionHistory" class="tx-list"></ul>
+
+                <!-- Only shown while there are rows left to reveal -->
+                <button type="button" class="tx-load-btn" id="txLoadAll"
+                        onclick="loadAllTransactions()" hidden>Load All</button>
+            </div>
+
+            <!--|=== PROFILE PAGE ===|-->
+            <div class="page panel" id="profile">
+
+                <!-- Picture + public nickname (no cover band) -->
+                <div class="profile-id">
+                    <div class="profile-avatar" id="profileAvatar" aria-hidden="true"></div>
+                    <div class="profile-head">
+                        <h2 id="profileNick">No nickname yet</h2>
+                        <p class="profile-real" id="profileReal">Real name not set</p>
+                    </div>
+                </div>
+
+                <p class="profile-note" id="photoNote"></p>
+
+                <!-- The picker is hidden; the button below opens it -->
+                <div class="profile-actions">
+                    <input type="file" id="profilePhotoInput" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none">
+                    <button type="button" class="primary-btn" id="profilePhotoBtn"
+                            onclick="document.getElementById('profilePhotoInput').click()">
+                        Change profile picture
+                    </button>
+                    <button type="button" class="profile-logout" onclick="logout()">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out
+                    </button>
+                </div>
+
+                <div class="profile-columns">
+                    <section class="profile-col">
+                        <h3 class="profile-sub">Personal details</h3>
+                        <label for="profileNickInput">Nickname (This will be visible to others)</label>
+                        <input type="text" id="profileNickInput" maxlength="20" autocomplete="off">
+                        <label for="profileFirst">First name (This is only visible to you)</label>
+                        <input type="text" id="profileFirst" maxlength="30" autocomplete="off">
+                        <label for="profileLast">Last name (This is only visible to you)</label>
+                        <input type="text" id="profileLast" maxlength="30" autocomplete="off">
+                        <label for="profileContact">Contact number</label>
+                        <input type="tel" id="profileContact" maxlength="15" autocomplete="tel">
+                        <p class="field-error" id="profileError" role="alert"></p>
+                        <p class="profile-ok" id="profileOk" role="status"></p>
+                        <button type="button" class="primary-btn" onclick="saveProfile()">Save details</button>
+                    </section>
+
+                    <section class="profile-col">
+                        <h3 class="profile-sub">Security details</h3>
+                        <label for="profileEmail">Email</label>
+                        <input type="email" id="profileEmail" maxlength="60" autocomplete="email">
+                        <p class="field-error" id="emailError" role="alert"></p>
+                        <p class="profile-ok" id="emailOk" role="status"></p>
+                        <button type="button" class="primary-btn" onclick="saveEmail()">Save email</button>
+
+                        <label for="profileCurrentPw">Current password</label>
+                        <input type="password" id="profileCurrentPw" autocomplete="current-password">
+                        <label for="profileNewPw">New password</label>
+                        <input type="password" id="profileNewPw" autocomplete="new-password">
+                        <label for="profileConfirmPw">Confirm new password</label>
+                        <input type="password" id="profileConfirmPw" autocomplete="new-password">
+                        <p class="field-error" id="pwError" role="alert"></p>
+                        <p class="profile-ok" id="pwOk" role="status"></p>
+                        <button type="button" class="primary-btn" onclick="changePassword()">Change password</button>
+
+                        <h4 class="profile-sub2">Transaction PIN</h4>
+                        <label for="profileCurrentPin">Current PIN</label>
+                        <input type="password" id="profileCurrentPin" inputmode="numeric" maxlength="6" autocomplete="off">
+                        <label for="profileNewPin">New PIN (4-6 digits)</label>
+                        <input type="password" id="profileNewPin" inputmode="numeric" maxlength="6" autocomplete="off">
+                        <label for="profileConfirmPin">Confirm new PIN</label>
+                        <input type="password" id="profileConfirmPin" inputmode="numeric" maxlength="6" autocomplete="off">
+                        <p class="field-error" id="pinError" role="alert"></p>
+                        <p class="profile-ok" id="pinOk" role="status"></p>
+                        <button type="button" class="primary-btn" onclick="changePin()">Change PIN</button>
+                    </section>
+                </div>
+
+                <!--|=== WALLETS (Profile): the two cards and their details ===|-->
+                <section class="profile-wallets-section">
+                    <h3 class="profile-sub">Wallets</h3>
+                    <p class="profile-note">This is where your money sits.</p>
+                    <div class="wallet-cards profile-wallets" id="profileWallets"></div>
+                </section>
+
+                <div class="profile-columns profile-columns-2">
+                    <section class="profile-col">
+                        <h3 class="profile-sub">Account details</h3>
+                        <p class="profile-detail"><strong>Wallet ID:</strong> <span id="profileWalletId"></span></p>
+                        <p class="profile-detail"><strong>Account status:</strong> <span id="profileStatus"></span></p>
+                        <p class="profile-detail"><strong>Member since:</strong> <span id="profileMemberSince"></span></p>
+                        <p class="profile-detail"><strong>Role:</strong> <span id="profileRole"></span></p>
+                        <p class="profile-detail"><strong>Cards on file:</strong> <span id="profileCards">0</span></p>
+                    </section>
+
+                    <section class="profile-col">
+                        <h3 class="profile-sub">Tethys Capital details</h3>
+                        <p class="profile-detail"><strong>Admin name:</strong> Tethys Admin</p>
+                        <p class="profile-detail"><strong>Support hours:</strong> 9 AM - 6 PM, Monday to Friday</p>
+                        <p class="profile-detail"><strong>App version:</strong> 2.0 - two cards, each with its own balance</p>
+                        <p class="profile-detail"><strong>Limits:</strong> ₱50,000 per transaction, ₱100,000 per card</p>
+                    </section>
+                </div>
+            </div>
+
+            <!--|=== SETTINGS PAGE ===|-->
+            <div class="page panel" id="settings">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Settings</h2>
+
+                <!--|=== GENERAL SETTINGS ===|-->
+                <div class="settings-block">
+                    <h3>General</h3>
+
+                    <label class="switch-row" for="setHideMoney">
+                        <input type="checkbox" id="setHideMoney">
+                        <span>
+                            Hide balances
+                            <small>Cover the money on the dashboard and the cards.</small>
+                        </span>
+                    </label>
+
+                    <label class="switch-row" for="setFewerMotion">
+                        <input type="checkbox" id="setFewerMotion">
+                        <span>
+                            Fewer animations
+                            <small>Stop the sliding and fading effects.</small>
+                        </span>
+                    </label>
+
+                    <label for="setStartPage">Open on start</label>
+                    <select id="setStartPage">
+                        <option value="dashboard">Dashboard</option>
+                        <option value="inbox">Inbox</option>
+                        <option value="history">Transactions</option>
+                        <option value="profile">Profile</option>
+                    </select>
+                    <p class="profile-ok" id="settingsOk" role="status"></p>
+                </div>
+
+                <!--|=== ABOUT THE SITE / DEVELOPERS ===|-->
+                <div class="settings-block">
+                    <h3>About Tethys Capital E-wallet</h3>
+                    <p class="profile-note"> Tethys Capital is an e-wallet project for the BSIT-1A Web Development course.
+                        It was built using HTML5, CSS, and JavaScript, as well as backend systems such as Node.js and Express.js </p>
+                    <ul class="profile-note">
+                        <li><b>Developers:</b> Laviña, Linux &middot; de la Cerna, Joseph &middot; Bono, Chino &middot; Bulanon, John Steve</li>
+                        <li><b>Built with:</b> HTML5, CSS, JavaScript, Node.js, Express.js</li>
+                        <li><b>Includes:</b> Money management features, transaction systems such as Cash In, Cash Out, Send, Receive, Load, Transfer, and Bills</li>
+                        <li><b>Course:</b> BSIT-1A</li>
+                    </ul>
+                    
+                    <p class="profile-note">
+                        The app stores one wallet per card. Each card keeps its own balance.
+                        Your total balance on the dashboard is the sum of both cards.
+                    </p>
+                </div>
+            </div>
+
+                        <!--|  ==== HIDDEN PAGES (opened from the dashboard only) ====  |-->
+
+            <!--|=== CASH IN PAGE ===|-->
+            <div class="page panel" id="cashin">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')"> 
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Cash In</h2>
+                <p>Add money to your wallet. You will review everything before it is final.</p>
+                <label for="cashInWallet">Add to card</label>
+                <select id="cashInWallet" class="wallet-select"></select>   <!-- filled by script.js -->
+                <label for="cashInChannel">Funding source</label>
+                <select id="cashInChannel"></select>   <!-- filled by script.js -->
+                <label for="cashInAmount">Amount (₱)</label>
+                <input type="number" id="cashInAmount" placeholder="0.00" min="0.01" step="0.01"
+                    inputmode="decimal" aria-describedby="cashInError">
+                <p class="field-error" id="cashInError" role="alert"></p>
+                <div><button type="button" class="primary-btn" onclick="cashIn()">Review</button></div>
+            </div>
+            <!--|=== CASH OUT PAGE ===|-->
+            <div class="page panel" id="cashout">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Cash Out</h2>
+                <p>Withdraw money from your wallet. A PIN is required to confirm.</p>
+                <label for="cashOutWallet">Withdraw from card</label>
+                <select id="cashOutWallet" class="wallet-select"></select>   <!-- filled by script.js -->
+                <label for="cashOutChannel">Withdraw to</label>
+                <select id="cashOutChannel"></select>
+                <label for="cashOutAmount">Amount (₱)</label>
+                <input type="number" id="cashOutAmount" placeholder="0.00" min="0.01" step="0.01"
+                    inputmode="decimal" aria-describedby="cashOutError">
+                <p class="field-error" id="cashOutError" role="alert"></p>
+                <div><button type="button" class="primary-btn" onclick="cashOut()">Review</button></div>
+            </div>
+
+            <!--|=== SEND MONEY PAGE ===|-->
+            <div class="page panel" id="send">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Send Money</h2>
+                <p>Send your money to another Tethys Capital user. You will need to confirm with your PIN before it goes through.</p>
+                <label for="sendWallet">Pay from card</label>
+                <select id="sendWallet" class="wallet-select"></select>   <!-- filled by script.js -->
+                <label for="recipient">Recipient's username</label>
+                <input type="text" id="recipient" placeholder="e.g. juan" autocomplete="off"
+                    aria-describedby="sendError">
+                <label for="sendAmount">Amount (₱)</label>
+                <input type="number" id="sendAmount" placeholder="0.00" min="0.01" step="0.01"
+                    inputmode="decimal" aria-describedby="sendError">
+                <p class="field-error" id="sendError" role="alert"></p>
+                <div><button type="button" class="primary-btn" onclick="sendMoney()">Send</button></div>
+            </div>
+
+            <!--|=== RECEIVE MONEY PAGE ===|-->
+            <div class="page panel" id="receive">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Receive Money</h2>
+                <p>Ask another Tethys Capital user to open Send and type your username.
+                    The money arrives at once and shows below.</p>
+
+                <div class="receive-box">
+                    <p class="receive-label">Your username</p>
+                    <p class="receive-name" id="walletAddress">@—</p>
+                    <button type="button" class="primary-btn" id="copyAddressBtn"
+                            onclick="copyWalletAddress()">Copy Username</button>
+                    <p class="modal-sub" id="copyNote" role="status"></p>
+                </div>
+
+                <!--|  A payment request: a link a friend can open to pay you.  |-->
+                <div class="receive-box">
+                    <p class="receive-label">Request money</p>
+                    <label for="requestAmount">Amount you need (₱, optional)</label>
+                    <input type="number" id="requestAmount" placeholder="0.00" min="0.01" step="0.01"
+                        inputmode="decimal">
+                    <p class="receive-label">Your payment link</p>
+                    <p class="receive-link" id="requestLink">—</p>
+                    <button type="button" class="secondary-btn" onclick="copyRequestLink()">Copy Link</button>
+                    <p class="modal-sub" id="requestNote" role="status"></p>
+                </div>
+
+                <h3>Money you received</h3>
+                <ul id="receivedList" class="tx-list"></ul>
+            </div>
+
+           <!--|=== LOAD PAGE ===|-->
+            <div class="page panel" id="load">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Load</h2>
+                <p>Buy prepaid mobile load straight from your device.</p>
+                <label for="loadWallet">Pay from card</label>
+                <select id="loadWallet" class="wallet-select"></select>   <!-- filled by script.js -->
+                <label for="loadNetwork">Network</label>
+                <select id="loadNetwork"></select>   <!-- filled by script.js -->
+                <label for="loadNumber">Mobile number</label>
+                <input type="tel" id="loadNumber" placeholder="0917 123 4567" inputmode="tel"
+                    autocomplete="off" aria-describedby="loadError">
+                <label for="loadAmount">Amount (₱)</label>
+                <input type="number" id="loadAmount" placeholder="0.00" min="1" step="1"
+                    inputmode="decimal" aria-describedby="loadError">
+                <p class="field-error" id="loadError" role="alert"></p>
+                <div><button type="button" class="primary-btn" onclick="buyLoad()">Buy Load</button></div>
+            </div>
+
+            <!--|=== TRANSFER PAGE ===|-->
+            <div class="page panel" id="transfer">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Transfer</h2>
+                <p>Move money from your wallet to a bank account.</p>
+                <label for="transferWallet">Pay from card</label>
+                <select id="transferWallet" class="wallet-select"></select>   <!-- filled by script.js -->
+                <label for="transferMethod">Transfer type</label>
+                <select id="transferMethod"></select>   <!-- filled by script.js -->
+                <label for="transferBank">Bank name</label>
+                <input type="text" id="transferBank" placeholder="e.g. BDO, BPI" autocomplete="off"
+                    aria-describedby="transferError">
+                <label for="transferAccount">Account number</label>
+                <input type="text" id="transferAccount" inputmode="numeric" placeholder="Account number"
+                    autocomplete="off" aria-describedby="transferError">
+                <label for="transferAmount">Amount (₱)</label>
+                <input type="number" id="transferAmount" placeholder="0.00" min="0.01" step="0.01"
+                    inputmode="decimal" aria-describedby="transferError">
+                <p class="field-error" id="transferError" role="alert"></p>
+                <div><button type="button" class="primary-btn" onclick="transferMoney()">Transfer</button></div>
+            </div>
+
+           <!--|=== BILLS PAGE ===|-->
+            <div class="page panel" id="bills">
+                <button type="button" class="back-btn" onclick="showPage('dashboard')">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
+                </button>
+                <h2>Bills</h2>
+                <p>Pay your bills straight from your wallet.</p>
+                <label for="billsWallet">Pay from card</label>
+                <select id="billsWallet" class="wallet-select"></select>   <!-- filled by script.js -->
+                <label for="billBiller">Biller</label>
+                <select id="billBiller"></select>   <!-- filled by script.js -->
+                <label for="billAccount">Account / reference number</label>
+                <input type="text" id="billAccount" placeholder="Reference number" autocomplete="off"
+                    aria-describedby="billsError">
+                <label for="billAmount">Amount (₱)</label>
+                <input type="number" id="billAmount" placeholder="0.00" min="0.01" step="0.01"
+                    inputmode="decimal" aria-describedby="billsError">
+                <p class="field-error" id="billsError" role="alert"></p>
+                <div><button type="button" class="primary-btn" onclick="payBill()">Pay Bill</button></div>
+            </div>
+
+        </main>
+
+        <!--|=-=-=-=-=-=-= FOOTER SECTION =-=-=-=-=-=-=-=-=|-->
+        <footer class="footer">
+            <!--|  Phones only: the four pages, icon above its name  |-->
+            <nav class="footer-nav" aria-label="Pages">
+                <!-- This empty circle is the highlight that slides between pages -->
+                <span class="footer-indicator" aria-hidden="true"></span>
+                <a href="#dashboard"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>Dashboard</span></a>
+                <a href="#inbox"><i class="bi bi-inbox-fill" aria-hidden="true"></i><span>Inbox</span></a>
+                <a href="#history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Transactions</span></a>
+                <a href="#profile"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Profile</span></a>
+            </nav>
+        </footer>
+
+    </div>
+    <!--|=== POP-UP (review, PIN, receipt) — filled by script.js ===|-->
+    <div class="modal" id="modal" hidden>
+        <div class="modal-box" id="modalBody" role="dialog" aria-modal="true"
+            aria-labelledby="modalTitle" tabindex="-1"></div>
+    </div>
+    
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1791 @@
+/* CSS Program for the BSIT-1A E-wallet Project "Tethys Capital" by:
+    Linux Rouchiel B. Laviña, Joseph Marie Emmanuel de la Cerna, Chino Andreas Bono, John Steve Bulanon
+    GROUP NAME: Arasaka Corp.
+*/
+:root {
+    /* ---- layout measurements: the page grid ---- */
+    --left-sidebar-w: 100px;                        /* sidebar rail width, icons only */
+    --left-sidebar-w-expanded: 190px;               /* sidebar rail width after the expand button */
+    --footer-h: 0px;                                /* phone bottom bar height; the phone media query sets it */
+
+    /* This wallet has one theme: Midnight Purple. Every colour below is written
+       as a plain value, so there is no theme switcher and no other palette. */
+}
+
+/*|=-=-=-=-=--=- PAGE BASE (applies to the whole screen) =-=-=-=-=-=-|*/
+body {
+    margin: 0;
+    overflow: hidden;               /* only the main-content scrolls */
+    background-color: #050030;
+    color: #ffffff;
+    font-family: 'Avenir Next', 'Avenir', 'Century Gothic', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/*|::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|*/
+/*|  LOG IN AND REGISTRATION                                         |*/
+/*|::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|*/
+/* (TO BE ADDED LATER) */
+
+/*|::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|*/
+/*|  MAIN APPLICATION                                                |*/
+/*|::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::|*/
+.app-grid {
+    display: grid;
+    height: 100vh;
+    height: 100dvh;
+    grid-template-columns: var(--left-sidebar-w) 1fr;   /* the rail widens with the expand button */
+    grid-template-rows: minmax(0, 1fr) var(--footer-h);  /* 0px on desktop, 68px when the bar shows */
+    grid-template-areas:
+        "left    main    main";
+}
+
+.footer {display: none;}  /* the footer is only shown on mobile */
+
+/*|  LEFT SIDEBAR SECTION  |*/
+.sidebar {
+    grid-area: left;
+    margin-left: 13px;
+    margin-top: 7px;
+    margin-bottom: 7px;
+    border-radius: 12px;
+    background: linear-gradient(#170a3a, #241050);
+    padding: 16px 8px;
+    z-index: 2;          /* the capsule is allowed to hang over the page */
+
+    display: flex;
+    flex-direction: column;
+}
+/* overflow is left visible (no overflow-y: auto) so the capsule can poke out */
+
+/* ---- TOP AREA: widen button (desktop) + light/dark switch ---- */
+.sidebar-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);   /* the divider */
+}
+
+/* Widens the rail. Desktop only: the media query at the bottom switches it on. */
+.sidebar-toggle {
+    display: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: #f2ecff;
+    background: transparent;
+    border: 1px solid #5b4a80;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.sidebar-toggle:hover { background: #2e1a63; }
+.sidebar-toggle:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+/* The words beside the Settings icon: wide rail only */
+.rail-label {
+    display: none;
+    white-space: nowrap;
+    font-size: 0.85rem;
+}
+
+/* ---- MIDDLE AREA: the four sliding pages ---- */
+.sidebar-nav {
+    position: relative;
+    flex: 1 1 auto;
+    padding-top: 14px;
+}
+
+.sidebar-nav ul { list-style: none; margin: 0; padding: 0; }
+.sidebar-nav li { margin-bottom: 8px; }
+
+/* The pale circle. It now starts at the same left edge as the centred icon,
+   so the two line up; JS still only changes its Y position. */
+.nav-indicator {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 22px);   /* centres the 44px circle in the rail */
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: #f5efff;
+    opacity: 1;
+    pointer-events: none;
+    transition:
+        transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),   /* the slide */
+        width 0.25s ease,                                /* the stretch */
+        opacity 0.2s ease;
+}
+
+.nav-indicator.is-hidden { opacity: 0; }
+
+.sidebar-nav a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    width: 44px;             /* just the circle */
+    margin-left: calc(50% - 22px);    /* fixed left edge = where auto centring put it */
+    margin-right: 0;
+    height: 44px;
+    overflow: hidden;        /* hides the name while collapsed */
+    color: #f2ecff;
+    text-decoration: none;
+    border-radius: 999px;
+    transition: color 0.2s ease, width 0.25s ease;
+}
+
+.sidebar a i {
+    flex: 0 0 44px;
+    width: 44px;
+    text-align: center;
+    font-size: 1.35rem;
+    transition: transform 0.12s ease, color 0.2s ease;
+}
+
+.sidebar a:active i { transform: scale(0.82); }
+
+.sidebar-nav a span {
+    flex: 0 0 auto;          /* never squashed when the capsule opens */
+    margin-left: 10px;
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: opacity 0.2s ease, max-width 0.25s ease;
+}
+
+/* Hovering a page you are NOT on: only the icon turns orange */
+.sidebar-nav a:not(.active):hover i { color: #c4a6ff; }
+
+/* Hovering the page you ARE on: the circle and the name grow past the rail.
+   Only while the rail is narrow (:not(.is-expanded)), because the wide rail
+   already shows every name and keeps one fixed capsule. */
+.app-grid:not(.is-expanded) .sidebar-nav:has(a.active:hover) .nav-indicator {
+    width: 150px;            /* wider than the 84px rail, so it spills out */
+}
+
+.app-grid:not(.is-expanded) .sidebar-nav:has(a.active:hover) a.active {
+    width: 150px;
+    overflow: visible;               /* nothing left to clip */
+}
+
+.app-grid:not(.is-expanded) .sidebar-nav:has(a.active:hover) a.active span {
+    opacity: 1;
+    max-width: 96px;
+}
+
+.sidebar-nav a.active { color: #9b6bff; }
+
+.sidebar a:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+/* ---- BOTTOM AREA: Settings ---- */
+.sidebar-bottom {
+    display: flex;
+    justify-content: center;   /* the small circle sits centred too */
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-bottom a {
+    display: flex;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    color: #f2ecff;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.sidebar-bottom a i {
+    flex: 0 0 40px;
+    width: 40px;
+    text-align: center;
+    font-size: 1.05rem;
+    transition: transform 0.12s ease, color 0.2s ease;
+}
+
+.sidebar-bottom a:hover i { color: #c4a6ff; }
+.sidebar-bottom a:active i { transform: scale(0.82); }
+
+/* Settings has no sliding circle of its own, so it gets a static one */
+.sidebar-bottom a.active {
+    background: #f5efff;
+    color: #9b6bff;
+}
+
+/*|  MAIN CONTENT SECTION  |*/
+.main-content {
+    grid-area: main;
+    background: #050030;
+    padding: 24px;
+    overflow-y: auto;
+    min-width: 0;          /* lets this column shrink instead of pushing the page wider */
+}
+
+.main-content h2 {
+    margin-top: 0;
+}
+
+/* Page switching: every page is hidden until script.js marks it "active" */
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+/*|--- DASHBOARD PAGE ---|*/
+.available-balance {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;   /* balance left, buttons far right */
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 24px;
+    color: #ffffff;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    background:
+        linear-gradient(#170a3a, #241050) padding-box,
+        linear-gradient(135deg, #c300ff, #7b00e7) border-box;
+}
+
+.balance-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.cash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.cash-in  { background: linear-gradient(135deg, #ff00ff, #fca9ff); }
+.cash-out { background: linear-gradient(135deg, #ff00ff, #fca9ff); }
+
+.cash-in:hover  { background: linear-gradient(135deg, #00b36b, #007a4a); }
+.cash-out:hover { background: linear-gradient(135deg, #e0334f, #9c1030); }
+
+.cash-btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+.cash-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+.available-balance h3 {
+    margin: 0 0 8px;
+    font-weight: 500;
+}
+
+.available-balance p {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;   /* digits line up */
+}
+
+/* Services box */
+.services {
+    margin-top: 20px;
+    padding: 20px 24px;
+    border-radius: 12px;
+
+    color: #ffffff;             /* the box stays blue, so its words stay white */
+    background: linear-gradient(#8400ff, #8400ffd0);
+}
+
+.services h3 {
+    margin: 0 0 14px;
+    font-weight: 500;
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 12px;
+}
+
+.service-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(230, 210, 255, 0.28);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.service-btn i {
+    font-size: 1.7rem;
+    color: #f700ff;
+}
+
+.service-btn:hover,
+.service-btn:focus-visible {
+    background: linear-gradient(135deg, #b98cff, #47209c);
+    border-color: #e0cbff;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+    transform: translateY(-2px);
+}
+
+.service-btn:hover i,
+.service-btn:focus-visible i {
+    color: #ffffff;
+}
+
+/* Title on the left, "View all" on the right */
+.recent-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.recent-head h3 { margin: 0; }
+
+.tx-viewall {
+    color: #9b6bff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tx-viewall:hover { text-decoration: underline; }
+.tx-viewall:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.recent-transactions {
+    margin-top: 20px;
+    height: 100dvh;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: linear-gradient(to bottom, #2410509c, #1b0b3e, #33156b98);
+}
+
+/*|=-=-=- DASHBOARD SPLIT: left = balance + services, right = the cards -=-=-|*/
+.dash-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 20px;
+}
+
+.dash-left,
+.dash-split > aside {
+    min-width: 0;              /* lets each side shrink instead of widening the page */
+}
+
+/* The first box on the left starts level with the wallets panel */
+.dash-left > :first-child { margin-top: 0; }
+
+/* The card under the balance, e.g. "Arasaka Red •••• 8761" */
+.balance-wallet {
+    margin: 4px 0 0;
+    font-size: 0.82rem !important;   /* the big balance rule above must not win here */
+    font-weight: 500 !important;
+    color: #cec0f2;
+    font-variant-numeric: tabular-nums;
+}
+
+/*|  MY WALLETS  |*/
+.wallets {
+    padding: 20px 18px;
+    border-radius: 12px;
+    background: linear-gradient(#170a3a, #241050);
+    color: #ffffff;
+}
+
+.wallets h3 {
+    margin: 0 0 14px;
+    font-weight: 500;
+}
+
+.wallet-cards {
+    display: grid;
+    gap: 14px;
+}
+
+/* One card between two arrows on the dashboard */
+.wallet-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.wallet-arrow {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.wallet-arrow:hover { background: rgba(255, 255, 255, 0.22); color: #c4a6ff; }
+.wallet-arrow:active { transform: scale(0.9); }
+.wallet-arrow:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+.wallet-arrow:disabled { opacity: 0.4; cursor: default; }
+
+/* One card: the picture, a dark strip with the balance, and a border when chosen */
+.wallet-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: #000;
+    font: inherit;
+    text-align: left;
+}
+
+button.wallet-card { cursor: pointer; }
+
+button.wallet-card:hover { border-color: #c4a6ff; }
+button.wallet-card:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.wallet-card:hover .wallet-card-art { transform: scale(1.03); }
+
+.wallet-card-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1104 / 620;      /* the shape of the card pictures */
+    object-fit: cover;
+    transition: transform 0.25s ease;
+}
+
+/* Chosen card: a ring in the theme colour and a small mark in the corner */
+.wallet-card.is-active { border-color: #9b6bff; }
+
+/* The name, digits and balance sit in a bar UNDER the picture, so they never
+   cover the numbers printed on the card art. */
+.wallet-card-info {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.82);
+}
+
+.wallet-card-name {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.wallet-card-digits {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+}
+
+.wallet-card-amount {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.wallet-card-mark {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #06121f;
+    background: #f5efff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.wallet-card-mark[hidden] { display: none; }
+
+.wallet-note {
+    margin: 12px 0 0;
+    color: #cec0f2;
+    font-size: 0.75rem;
+}
+
+/* The card select on Cash In, Cash Out and the services */
+.wallet-select { max-width: 100%; }
+
+/* The same two cards on the Profile page: side by side when there is room,
+   never as wide as the whole panel */
+.profile-wallets {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 280px));
+    margin-top: 12px;
+}
+
+/*|--- INBOX PAGE ---*/
+#inbox {
+    width: 100%;
+    max-width: 200vh;
+    height: 90dvh;
+    min-height: 420px;
+    box-sizing: border-box;
+    padding: 24px;
+    border-radius: 15px;
+    background: linear-gradient(#170a3a, #241050);
+    flex-direction: column;      /* display is only switched on while the page is open */
+    overflow: hidden;
+}
+
+/* .page already hides every page; this one needs flex instead of block */
+#inbox.active { display: flex; }
+
+/* ---- TOP ROW: title + the Chats / Notifications tabs ---- */
+.inbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.inbox-head h2 { margin: 0; }
+
+.inbox-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+}
+
+.inbox-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    color: #cec0f2;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.inbox-tab:hover { color: #c4a6ff; }                        /* the same hover colour as the rail */
+.inbox-tab.active { color: #9b6bff; background: #f5efff; }   /* the active capsule colours */
+.inbox-tab:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+/* Small unread number on the Notifications tab; empty means no number.
+   It is the fixed notification red, not the theme colour. */
+.inbox-count {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e53935;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.inbox-count:empty { display: none; }
+
+/* ---- THE TWO SECTIONS: only the active one is shown ---- */
+.inbox-body {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+}
+
+.inbox-body.active { display: flex; }
+
+/* Chats needs two columns; Notifications keeps the default column layout */
+#chatsPanel.active { flex-direction: row; }
+
+/* ---- CHATS, LEFT: the conversation list ---- */
+.chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 240px;
+    width: 240px;
+    overflow-y: auto;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    color: #f2ecff;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.chat-item:hover { background: rgba(255, 255, 255, 0.06); }
+
+.chat-item.active {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.chat-item:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.chat-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8400ff, #0011ff);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.chat-item-text { display: block; flex: 1 1 auto; min-width: 0; }
+
+.chat-item-name { display: block; font-size: 0.9rem; font-weight: 600; }
+
+.chat-item-preview {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    color: #cec0f2;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Unread messages on a chat row: the same fixed red as a notification */
+.chat-unread {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e53935;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+/* ---- CHATS, RIGHT: the open conversation ---- */
+.chat-room {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.chat-room-top {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.chat-room-top h3 { margin: 0; font-size: 1rem; }
+
+.chat-room-top p {
+    margin: 2px 0 0;
+    color: #cec0f2;
+    font-size: 0.75rem;
+}
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;      /* only the messages scroll, not the page */
+}
+
+/* One message: mine right in blue, theirs left in grey */
+.bubble {
+    max-width: 78%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;   /* long words wrap instead of pushing the box wide */
+}
+
+.bubble-them {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.bubble-me {
+    align-self: flex-end;
+    color: #ffffff;      /* the bubble stays blue, so its words stay white */
+    background: linear-gradient(135deg, #8400ff, #0011ff);
+}
+
+.bubble-time {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.65rem;
+    opacity: 0.65;
+}
+
+/* Typing row at the bottom of the conversation */
+.chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.chat-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 14px;
+    color: #ffffff;
+    background: #050030;
+    border: 1px solid #4a3577;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.chat-form input:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.chat-send {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #8400ff, #0011ff);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.chat-send:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.chat-send:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+/* ---- NOTIFICATIONS: one row per notice ---- */
+.notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    color: #f2ecff;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.notif-item:hover { background: rgba(255, 255, 255, 0.08); }
+.notif-item:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+/* Unread notice: a red edge + a small red dot on the right, always red */
+.notif-item.is-new { border-color: #e53935; }
+
+.notif-item.is-new::after {
+    content: "";
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #e53935;
+}
+
+.notif-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(39, 0, 214, 0.407);
+    color: #d059ff;
+    font-size: 1rem;
+}
+
+.notif-body { display: block; flex: 1 1 auto; min-width: 0; }
+.notif-title { display: block; font-size: 0.92rem; font-weight: 600; }
+
+.notif-text {
+    display: block;
+    margin-top: 3px;
+    color: #cec0f2;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+.notif-time {
+    display: block;
+    margin-top: 5px;
+    color: #cec0f2;
+    font-size: 0.68rem;
+    opacity: 0.75;
+}
+
+.notif-empty {
+    margin: 0;
+    color: #cec0f2;
+    font-size: 0.9rem;
+}
+
+.notif-clear {
+    align-self: flex-start;
+    padding: 8px 16px;
+    color: #ffffff;
+    background: transparent;
+    border: 1px solid #6a5a8f;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.notif-clear:hover { background: #221345; }
+.notif-clear:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+/*|--- OTHER SIDEBAR PAGES AND HIDDEN PAGES (shared box, forms, buttons) ---|*/
+.panel {
+    box-sizing: border-box;   /* the padding stays INSIDE the width, so the box cannot spill out */
+    width: 100%;
+    max-width: 100%;          /* fills the content area and stops there */
+    min-height: 740px;
+    margin-top: 20px;
+    padding: 24px;
+    border-radius: 15px;
+    background: linear-gradient(#170a3a, #241050);
+}
+
+.panel label {
+    display: block;
+    margin: 16px 0 6px;
+    font-size: 0.9rem;
+    color: #cec0f2;
+}
+
+.panel input {
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    color: #ffffff;
+    background: #050030;
+    border: 1px solid #4a3577;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.panel input:focus-visible {
+    outline: 2px solid #d059ff;
+    outline-offset: 2px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    color: #ffffff;
+    background: transparent;
+    border: 1px solid #6a5a8f;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.back-btn:hover { background: #221345; }
+
+.primary-btn {
+    margin-top: 20px;
+    padding: 10px 22px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #a877ff, #3f1c8f);
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary-btn:hover { filter: brightness(1.15); }
+.primary-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+/*|  SETTINGS: GENERAL AND DEMO BLOCKS  |*/
+.settings-block {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.settings-block h3 { margin: 0 0 12px; }
+
+/* One row with a tick box on the left and a small note under the name */
+.switch-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 10px 0;
+    cursor: pointer;
+}
+
+.switch-row input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: #9b6bff; }
+.switch-row span { display: block; }
+.switch-row small { display: block; color: #cec0f2; font-size: 0.78rem; }
+
+/* Fewer animations (Settings > General): every slide and fade stops */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+}
+
+/*|  FOOTER SECTION (phones only: the page bar)  |*/
+.footer {
+    grid-area: footer;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: #120830;
+    border-top: 1px solid #2b1c53;
+}
+
+.footer-nav {
+    position: relative;
+    flex: 1 1 auto;          /* fills the bar instead of hugging its content */
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: start;
+}
+
+/* The pale box behind the selected tile. It is the same size and shape as the
+   glass tile; script.js only moves it and copies that tile's size. */
+.footer-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-radius: 12px;      /* same corner as the glass tile */
+    background: #f5efff;
+    opacity: 1;
+    pointer-events: none;
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),   /* the slide */
+        width 0.2s ease, height 0.2s ease,              /* a phone turn reshapes it */
+        opacity 0.2s ease;
+}
+
+.footer-indicator.is-hidden { opacity: 0; }
+
+/* Each button is a see-through glass tile laid on the bar */
+.footer-nav a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    margin: 0 3px;
+    padding: 6px 4px 4px;
+    color: #cec0f2;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    text-decoration: none;
+    font-size: 0.68rem;
+    line-height: 1;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.footer-nav a i {
+    font-size: 1.15rem;
+    transition: transform 0.25s ease, color 0.2s ease;
+}
+
+.footer-nav a span { transition: opacity 0.2s ease; }
+
+/* Under the mouse or a finger: the tile brightens and its icon lights up,
+   the same way a sidebar row does, but nothing slides */
+.footer-nav a:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.footer-nav a:hover i { color: #c4a6ff; }
+
+/* Selected page: larger orange icon, its word fades away, circle behind it */
+.footer-nav a.active i { transform: scale(1.35); color: #9b6bff; }
+.footer-nav a.active span { opacity: 0; }
+
+/* The selected button lights up on hover too */
+.footer-nav a.active:hover i { color: #c4a6ff; }
+
+.footer-nav a:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+/* Phones have no sidebar, so they get a gear in the content instead */
+.mobile-settings { display: none; }
+
+/* ---- DASHBOARD TOP ROW: logo + greeting ---- */
+.dashboard-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dashboard-top h2 { margin: 0; }
+
+/* The logo now lives in the dashboard's top-left corner. The picture carries
+   its own colours, so no colour variable is needed. */
+.app-logo {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: transparent;  /* the picture has its own see-through background */
+}
+
+.app-logo img,
+.auth-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 12px;
+}
+
+/*|--- TRANSACTIONS HISTORY PAGE ---|*/
+
+/* Title on the left, "As of <today>" on the right */
+.tx-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.tx-head h2 { margin: 0; }
+.tx-head p { margin: 4px 0 0; }
+
+/* Today's date in the top right corner */
+.tx-asof {
+    color: #cec0f2;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+/* "Today" / "3 days ago" / "Older than 3 days" */
+.tx-group {
+    margin: 18px 0 8px;
+    color: #9b6bff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* "Load All" / "Show Less" under the rows */
+.tx-load-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #c4a6ff, #4b2a9e);
+    border: none;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tx-load-btn[hidden] { display: none; }
+.tx-load-btn:hover { filter: brightness(1.15); }
+.tx-load-btn:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+/*|--- PROFILE PAGE ---|*/
+
+/* Picture + nickname row */
+.profile-id {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-top: 0;
+    padding: 0 6px;
+}
+
+/* A simple key/value line on the Profile page */
+.profile-detail {
+    margin: 6px 0;
+    color: #ffffff;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;   /* a long email or wallet ID wraps instead of widening the panel */
+}
+.profile-detail strong { color: #cec0f2; font-weight: 600; }
+
+/* The picture itself; script.js puts an <img> inside, or the initials */
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: clamp(78px, 20vw, 112px);
+    height: clamp(78px, 20vw, 112px);
+    overflow: hidden;
+    border: 4px solid #050030;
+    border-radius: 50%;
+    background: #241050;
+    color: #ffffff;
+    font-size: 1.7rem;
+    font-weight: 700;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-head h2 {
+    margin: 0;
+    color: #9b6bff;
+    font-size: 1.35rem;
+}
+
+/* The masked real name, e.g. "La***a, L***x" */
+.profile-real {
+    margin: 2px 0 0;
+    color: #cec0f2;
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+/* The 30-day note under the picture, and other small notes */
+.profile-note {
+    margin: 14px 0 0;
+    color: #cec0f2;
+    font-size: 0.82rem;
+}
+
+/* "Your details" heading, separated from the picture area */
+.profile-sub {
+    margin: 26px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* "Saved." line under the form */
+.profile-ok {
+    margin: 0;
+    color: #4be3a1;
+    font-size: 0.85rem;
+}
+
+/* Two-column layout on the Profile page: Personal | Security, Wallet | Admin */
+.profile-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 16px;
+    align-items: start;
+}
+
+.profile-col {
+    min-width: 0;
+}
+
+/* Inputs inside a column fill the available half instead of stopping at 360px */
+.profile-col .panel input,
+.profile-col input {
+    max-width: 100%;
+}
+
+/* Smaller sub-heading used inside the security column (Transaction PIN) */
+.profile-sub2 {
+    margin: 22px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 1rem;
+}
+
+/* |----------------------------------------------------------------|
+    RESPONSIVE WEB DESIGN FOR TABLET AND MOBILE DEVICES
+    (the code blocks are kept last so they win over the blocks above)
+   |----------------------------------------------------------------|
+   
+  \\\\\\\\\\\\\\ TABLET AND PHONE: THE BOTTOM BAR \\\\\\\\\\\\\\\*/
+
+/* The sidebar needs a wide screen. Below 1025px it is hidden and the bottom
+   bar takes over, so the page keeps its full width and every page stays
+   reachable. This block is shared by tablets and phones. */
+@media (max-width: 1024px) {
+    .app-grid {
+        --footer-h: 68px;
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) var(--footer-h);
+        grid-template-areas:
+            "main"
+            "footer";
+    }
+
+    .sidebar {
+        display: none;  /* hide the sidebar on small screens */
+    }
+
+    /* The bar fades in as soon as the screen becomes small */
+    .footer {
+        display: flex;
+        animation: footer-in 0.3s ease both;
+    }
+
+    @keyframes footer-in {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    /* No sidebar, so Settings sits at the top-right of the content */
+    .mobile-settings {
+        display: grid;
+        place-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        width: 40px;
+        height: 40px;
+        margin-left: auto;
+        margin-bottom: 12px;
+        color: #f2ecff;
+        background: #120830;
+        border: 1px solid #4a3577;
+        border-radius: 50%;
+        text-decoration: none;
+    }
+
+    .mobile-settings:hover { color: #c4a6ff; }
+    .mobile-settings:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+}
+
+/*-----------------------------
+  PHONE SCREEN SIZE RULES
+  (768px and below: the page becomes one column)
+  -----------------------------*/
+@media (max-width: 768px) {
+    /* Inbox on phones: the chat list becomes one scrolling row of pills on
+       top, so the conversation below it keeps a usable height */
+    #inbox {
+        height: auto;
+        min-height: 0;
+        padding: 16px;
+    }
+
+    .inbox-head { gap: 10px; }
+    .inbox-tab { padding: 7px 12px; font-size: 0.85rem; }
+
+    #chatsPanel.active { flex-direction: column; }
+
+    .chat-list {
+        width: 100%;
+        flex: 0 0 auto;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .chat-item { width: auto; max-width: 200px; }
+
+    .chat-room { min-height: 340px; }
+
+    /* Profile columns stack on phones */
+    .profile-columns { grid-template-columns: 1fr; }
+
+    /* The dashboard becomes one column: balance, services, cards, history */
+    .dash-split { grid-template-columns: 1fr; }
+
+    /* Less side padding on a phone, so the panels keep a usable width */
+    .main-content { padding: 16px; }
+    .panel { padding: 16px; }
+}
+
+/*|----------------------------------------------------------------|
+    DESKTOP SCREEN SIZE RULES (WIDE RAIL)
+   |----------------------------------------------------------------|*/
+
+@media (min-width: 1025px) {
+
+    /* The rail's width is one variable, so it slides between the two sizes */
+    .app-grid {
+        transition: grid-template-columns 0.28s ease;
+    }
+
+    .app-grid.is-expanded {
+        --left-sidebar-w: var(--left-sidebar-w-expanded);
+    }
+
+    .sidebar-toggle { display: grid; }   /* the widen button is desktop only */
+
+    /* Expanded: every row starts at the icon column instead of being centred */
+    .app-grid.is-expanded .sidebar-top { align-items: stretch; }
+    .app-grid.is-expanded .sidebar-toggle { align-self: flex-start; margin-left: 5px; }
+
+    .app-grid.is-expanded .sidebar-bottom a {
+        width: auto;             /* was 10px: that squeezed the Settings pill to the left edge */
+        min-width: 40px;
+        height: 40px;
+        justify-content: flex-start;
+        gap: 12px;
+        border-color: transparent;
+        border-radius: 10px;
+    }
+
+    /* The Settings row fills the rail like a page row, so its active circle
+       stays under the icon in both the narrow and the wide rail. */
+    .app-grid.is-expanded .sidebar-bottom a {
+        width: 100%;
+        padding-right: 12px;
+    }
+
+    .app-grid.is-expanded .sidebar-bottom { justify-content: flex-start; }
+    .app-grid.is-expanded .sidebar-bottom a { padding-left: 2px; }
+
+    .app-grid.is-expanded .rail-label { display: inline; }
+
+    /* Nav rows fill the rail and every name is visible */
+    .app-grid.is-expanded .nav-indicator {
+        left: 0;
+        right: 0;
+        width: auto;
+    }
+
+    .app-grid.is-expanded .sidebar-nav a {
+        width: auto;
+        margin: 0;
+        padding-right: 12px;
+        overflow: hidden;
+    }
+
+    .app-grid.is-expanded .sidebar-nav a span {
+        max-width: none;
+        opacity: 1;
+    }
+}
+
+/*-----------------------------
+  Scrollbar Design
+  -----------------------------
+
+(Chrome, Edge, Safari browsers)*/
+.main-content::-webkit-scrollbar-track {
+    background: transparent;        /* the groove behind the thumb */
+}
+
+.main-content::-webkit-scrollbar-thumb {
+    background: #535353;            /* the draggable part */
+    border-radius: 10px;
+}
+
+.main-content::-webkit-scrollbar-thumb:hover {
+    background: #1e93c9;                           /* the colour changes on hover */
+}
+
+/*(Firefox browser)*/
+.main-content {
+    scrollbar-width: thin;                  
+    scrollbar-color: #535353 transparent;      
+}
+
+/*|--- FORMS: select boxes, inline errors ---|*/
+.panel select,
+.modal-box input {
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    color: #ffffff;
+    background: #050030;
+    border: 1px solid #4a3577;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+.panel select:focus-visible,
+.modal-box input:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.panel input[aria-invalid="true"] { border-color: #ff6b81; }
+
+.field-error {
+    min-height: 1.2em;
+    margin: 6px 0 0;
+    color: #ff6b81;
+    font-size: 0.85rem;
+}
+
+.primary-btn:disabled { opacity: 0.6; cursor: not-allowed; filter: none; }
+
+/*|--- POP-UP ---|*/
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.7);
+}
+.modal[hidden] { display: none; }   /* without this, display:grid would beat "hidden" */
+
+.modal-box {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 24px;
+    background: linear-gradient(#170a3a, #241050);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 15px;
+}
+.modal-box h3 { margin: 0 0 6px; }
+.modal-box label { display: block; margin: 16px 0 6px; font-size: 0.9rem; color: #cec0f2; }
+.modal-sub { margin: 0 0 12px; color: #cec0f2; font-size: 0.85rem; }
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.92rem;
+}
+.summary-row span:first-child { color: #cec0f2; }
+.summary-row span:last-child { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions button { flex: 1; margin-top: 0; }
+
+.secondary-btn {
+    padding: 10px 22px;
+    color: #ffffff;
+    background: transparent;
+    border: 1px solid #6a5a8f;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+.secondary-btn:hover { background: #221345; }
+.secondary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.secondary-btn:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.spinner {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/*|--- STATUS BADGES + TRANSACTION ROWS ---|*/
+.badge { padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.badge-completed { background: rgba(0, 179, 107, 0.2); color: #4be3a1; }
+.badge-pending   { background: rgba(243, 230, 0, 0.18); color: #F3E600; }
+.badge-failed    { background: rgba(255, 107, 129, 0.2); color: #ff6b81; }
+
+.tx-list { list-style: none; margin: 0; padding: 0; }
+.tx-list li { margin-bottom: 8px; }
+.tx-empty { color: #cec0f2; font-size: 0.9rem; }
+
+.tx-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    color: #f2ecff;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.tx-row:hover { background: rgba(255, 255, 255, 0.09); }
+.tx-row:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.tx-main, .tx-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tx-side { align-items: flex-end; }
+.tx-title { font-weight: 600; font-size: 0.92rem; }
+.tx-sub { color: #cec0f2; font-size: 0.75rem; overflow-wrap: anywhere; }
+.tx-amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tx-in  { color: #4be3a1; }
+.tx-out { color: #ff6b81; }
+
+/*|=-=-=-=-=-=-=-=-=-==-  LOG IN AND REGISTRATION  =-=-=-=-=-=-=-=-=-=-|*/
+/*  The whole app is hidden while this screen is open: the .app-grid gets
+    the hidden attribute and the card becomes the only thing on screen. */
+.app-grid[hidden], .auth-form[hidden], .auth-screen[hidden] { display: none; }
+
+.auth-screen {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #050030;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;   /* the padding stays inside the width, so the card fits a phone */
+    padding: 26px 22px;
+    border-radius: 18px;
+    background: linear-gradient(#170a3a, #241050);
+    color: #ffffff;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.auth-logo {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    background: transparent;  /* the picture has its own see-through background */
+}
+
+#authTitle { margin: 0 0 6px; text-align: center; font-size: 1.4rem; }
+.auth-sub { margin: 0 0 18px; text-align: center; color: #cec0f2; font-size: 0.85rem; }
+
+.auth-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 9px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    color: #cec0f2;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.auth-tab.active { background: #f5efff; color: #9b6bff; font-weight: 600; }
+.auth-tab:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.auth-form label { display: block; margin: 12px 0 6px; font-size: 0.82rem; color: #cec0f2; }
+
+.auth-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #4a3577;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    font: inherit;
+}
+
+.auth-form input:focus-visible { outline: 2px solid #d059ff; outline-offset: 1px; }
+.auth-form .primary-btn { width: 100%; margin-top: 16px; }
+.auth-note { margin: 16px 0 0; color: #cec0f2; font-size: 0.75rem; text-align: center; }
+
+.receive-box {
+    padding: 16px;
+    margin: 0 0 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.receive-label { margin: 0; color: #cec0f2; font-size: 0.8rem; }
+
+/* The payment link is long, so it wraps instead of widening the page */
+.receive-link {
+    margin: 4px 0 12px;
+    color: #9b6bff;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.receive-box .secondary-btn { margin-top: 10px; }
+.receive-name {
+    margin: 4px 0 12px;
+    color: #9b6bff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/*|--- SHOW / HIDE PASSWORD (eye icon) ---|*/
+.pw-field { position: relative; }
+.pw-field input { display: block; padding-right: 46px; }
+
+.pw-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: #cec0f2;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.pw-toggle:hover { color: #ffffff; }
+.pw-toggle:focus-visible { outline: 2px solid #d059ff; outline-offset: 1px; }
+
+/* Edge draws its own eye: hide it so there is only one */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+
+/*|--- TRANSACTIONS: filters and search ---|*/
+.tx-filters { margin-top: 16px; }
+.tx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tx-chip {
+    padding: 6px 14px;
+    color: #ffffff;
+    background: transparent;
+    border: 1px solid #6a5a8f;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.tx-chip:hover { background: #221345; }
+.tx-chip.active {
+    color: #9b6bff;
+    background: #f5efff;
+    border-color: #9b6bff;
+    font-weight: 600;
+}
+.tx-chip:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }
+
+.tx-filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.tx-filter-row input { flex: 1 1 220px; min-width: 0; }
+.tx-filter-row select { flex: 0 1 180px; }
+.tx-filter-row .secondary-btn[hidden] { display: none; }
+
+.tx-count { min-height: 1.2em; margin: 8px 0 0; color: #cec0f2; font-size: 0.85rem; }
+
+/*|--- PROFILE: log out button ---|*/
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.profile-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 10px 22px;
+    color: #ffffff;
+    background: transparent;
+    border: 1px solid #ff6b81;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.profile-logout:hover { background: rgba(255, 107, 129, 0.2); }
+.profile-logout:focus-visible { outline: 2px solid #d059ff; outline-offset: 2px; }

@@ -1,0 +1,12 @@
+node_modules/
+.env
+*.log
+
+# The two data files ARE included, so the demo accounts come with the code.
+# Only the temporary files the server writes are ignored.
+data/*.tmp
+
+# Editor and chat leftovers
+.cloud-attachments/
+.freebuff/
+~$*
