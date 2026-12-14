@@ -17,6 +17,37 @@ The server makes the two data files on the first start. The balance is a number 
 Only the server writes it, and only inside an all-or-nothing step. The browser sends an amount and
 a PIN; it never sends a balance.
 
+## Data model
+
+Two JSON files hold all the data. `server/store/jsonStore.js` reads and writes them.
+
+`data/tethys_accounts.json`
+
+| List | Fields |
+| --- | --- |
+| `users` | `id`, `username`, `fullName`, `passwordHash`, `pinHash`, `email`, `nickname`, `firstName`, `lastName`, `contact`, `photo`, `photoAt`, `createdAt` |
+| `wallets` | `id`, `userId`, `slot` (1 or 2), `label`, `last4`, `balance`, `createdAt` |
+| `sessions` | `token`, `userId`, `createdAt` |
+| `counters` | the next id for each list |
+
+`data/tethys_transactions.json`
+
+| List | Fields |
+| --- | --- |
+| `transactions` | `id`, `ref`, `type`, `status`, `amount`, `fee`, `senderId`, `receiverId`, `walletId`, `receiverWalletId`, `channel`, `details`, `balanceAfter`, `otherBalanceAfter`, `createdAt` |
+| `counters` | the next id |
+
+Rules:
+
+- `amount`, `fee` and `balance` are whole centavos (integers). ₱1.00 is `100`. There are no decimals,
+  so rounding cannot lose a peso.
+- `type` is one of `cashin`, `cashout`, `send`, `load`, `transfer`, `bills`.
+- `status` is `Completed`, `Pending` or `Failed`. A bank cash-out and a PESONet transfer start as
+  `Pending` and turn `Completed` after about a minute.
+- `senderId` is `null` for cash in.
+- A saved transaction is never edited or deleted. A correction is a new row. That keeps the history
+  honest.
+
 ## What you need
 
 - Node.js 22.5 or newer (`node -v` must show v22.5.0 or higher). Tested on v26.14.0.
@@ -38,6 +69,34 @@ Open http://localhost:3000
 2. Open Cash In and add some money. Both cards start at ₱0.00.
 3. To test Send, register a second account in a private window, then send money to its username.
 4. Both dashboards change. The sender sees "To @name"; the receiver sees "From @name".
+
+## Test accounts and test flows
+
+The repository includes the two data files, so four demo accounts come with the code:
+`shadow`, `shdwing`, `testrun1` and `admin`. Their passwords are hashed, so nobody can read them.
+
+For a clean test, do this first:
+
+1. Stop the server.
+2. Delete `data/tethys_accounts.json` and `data/tethys_transactions.json`.
+3. Run `npm start`.
+4. Register `alice` with password `password123` and PIN `1234`.
+5. Open a private window and register `bob` with password `password123` and PIN `1234`.
+
+Then run these flows:
+
+| # | What to do | What you should see |
+| --- | --- | --- |
+| 1 | Log in as `alice` | The dashboard, balance ₱0.00, and the wallet ID |
+| 2 | Cash In ₱500 from the linked bank account | A receipt, balance ₱500.00, a new row in History |
+| 3 | Send ₱150 to `bob` | A review step first, then the receipt; `alice` has ₱350.00 |
+| 4 | Log in as `bob` | Balance ₱150.00, and a row that says "From @alice" |
+| 5 | Cash Out ₱100 to a bank account | Fee ₱15, status Pending, then Completed after about a minute |
+| 6 | Open History. Filter by type and status. Search a word. | The list narrows. Click a row to open its receipt. |
+| 7 | Try to send ₱0, ₱-5, `abc`, or more than the balance | A clear error under the field. The button does not send. |
+| 8 | Type a wrong PIN five times | Money moves stop for 15 minutes |
+| 9 | Click Send twice, fast | One transaction only |
+| 10 | Log out, then open the page again | The log-in screen. The balance is still there. |
 
 ## Screen sizes
 
